@@ -1,0 +1,227 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Home | Open Secrets{% endblock %}
+
+{% block content %}
+
+<!-- FEED HEADER -->
+<section class="feed-header">
+
+    <div class="feed-heading">
+        <span class="feed-eyebrow">YOUR COMMUNITY</span>
+        <h1>Latest Posts</h1>
+        <p>See what people are sharing.</p>
+    </div>
+
+    {% if user.is_authenticated %}
+        <a href="{% url 'create_post' %}" class="button feed-create-button">
+            <span>＋</span>
+            Create Post
+        </a>
+    {% endif %}
+
+</section>
+
+
+<!-- POST FEED -->
+<div class="post-feed">
+
+    {% for post in posts %}
+
+        <article class="post-card">
+
+            <!-- POST AUTHOR -->
+            <div class="post-header">
+
+                <div class="post-avatar">
+                    {{ post.author.username|first|upper }}
+                </div>
+
+                <div class="post-author">
+
+                    <a href="{% url 'profile' post.author.username %}"
+                       class="post-username">
+                        @{{ post.author.username }}
+                    </a>
+
+                    <small class="post-date">
+                        {{ post.created_at|date:"M d, Y · H:i" }}
+                    </small>
+
+                </div>
+
+                <a href="{% url 'post_detail' post.id %}"
+                   class="post-more-link"
+                   aria-label="View post">
+                    ↗
+                </a>
+
+            </div>
+
+
+            <!-- POST CONTENT -->
+            <div class="post-content">
+                {{ post.content|linebreaksbr }}
+            </div>
+
+
+            <!-- POST IMAGE -->
+            {% if post.image %}
+                <div class="post-image-container">
+                    <img src="{{ post.image.url }}"
+                         alt="Image shared by {{ post.author.username }}"
+                         class="post-image">
+                </div>
+            {% endif %}
+
+
+            <!-- POST STATISTICS -->
+            <div class="post-stats">
+            
+                <span data-like-count="{{ post.like_count }}">
+                    {{ post.like_count }}
+                    {% if post.like_count == 1 %}Like{% else %}Likes{% endif %}
+                </span>
+            
+                <span>
+                    {{ post.comment_count }}
+                    {% if post.comment_count == 1 %}Comment{% else %}Comments{% endif %}
+                </span>
+            
+            </div>
+                
+                
+        <!-- POST ACTIONS -->
+        <div class="post-actions">
+        
+            {% if user.is_authenticated %}
+        
+                <form method="POST"
+                      action="{% url 'toggle_like' post.id %}"
+                      data-like-form>
+        
+                    {% csrf_token %}
+        
+                    <input type="hidden"
+                           name="next"
+                           value="{{ request.get_full_path }}">
+        
+                    {% if post.has_liked %}
+        
+                        <button type="submit"
+                                class="action-button liked"
+                                data-like-button
+                                data-liked="true">
+                            ♥ Liked
+                        </button>
+                    
+                    {% else %}
+                    
+                        <button type="submit"
+                                class="action-button"
+                                data-like-button
+                                data-liked="false">
+                            ♡ Like
+                        </button>
+                    
+                    {% endif %}
+                    
+                </form>
+            
+            {% else %}
+            
+                <a href="{% url 'login' %}"
+                   class="action-button">
+                    ♡ Like
+                </a>
+            
+            {% endif %}
+            
+            <a href="{% url 'post_detail' post.id %}"
+               class="action-button comment-action">
+                View discussion →
+            </a>
+        
+        </div>
+        
+        </article>
+
+    {% empty %}
+
+        <!-- EMPTY FEED -->
+        <div class="empty-feed">
+
+            <div class="empty-feed-icon">✳</div>
+
+            <h3>It's quiet here.</h3>
+
+            <p>
+                No posts yet. Be the first to share something.
+            </p>
+
+            {% if user.is_authenticated %}
+
+                <a href="{% url 'create_post' %}" class="button">
+                    Create your first post
+                </a>
+
+            {% else %}
+
+                <a href="{% url 'register' %}" class="button">
+                    Join the conversation
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    {% endfor %}
+
+</div>
+
+
+<!-- PAGINATION -->
+{% if page_obj.paginator.num_pages > 1 %}
+
+    <nav class="pagination" aria-label="Feed pagination">
+
+        {% if page_obj.has_previous %}
+
+            <a href="?page={{ page_obj.previous_page_number }}"
+               class="pagination-button">
+                ← Previous
+            </a>
+
+        {% else %}
+
+            <span></span>
+
+        {% endif %}
+
+
+        <span class="page-number">
+            {{ page_obj.number }}
+            <span>of</span>
+            {{ page_obj.paginator.num_pages }}
+        </span>
+
+
+        {% if page_obj.has_next %}
+
+            <a href="?page={{ page_obj.next_page_number }}"
+               class="pagination-button">
+                Next →
+            </a>
+
+        {% else %}
+
+            <span></span>
+
+        {% endif %}
+
+    </nav>
+
+{% endif %}
+
+{% endblock %}

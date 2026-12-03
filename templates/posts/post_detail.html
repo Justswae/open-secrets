@@ -1,0 +1,262 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Post by @{{ post.author.username }} | Open Secrets{% endblock %}
+
+{% block content %}
+
+<div class="post-detail-page">
+
+    <a href="{% url 'home' %}" class="back-link">
+        <span>←</span> Back to feed
+    </a>
+
+    <!-- ORIGINAL POST -->
+    <article class="detail-post">
+
+        <div class="detail-post-header">
+
+            <div class="post-avatar">
+                {{ post.author.username|first|upper }}
+            </div>
+
+            <div class="post-author">
+
+                <a href="{% url 'profile' post.author.username %}"
+                   class="post-username">
+                    @{{ post.author.username }}
+                </a>
+
+                <small class="post-date">
+                    {{ post.created_at|date:"F j, Y · g:i A" }}
+                </small>
+
+            </div>
+
+            {% if is_author %}
+                <div class="owner-actions">
+
+                    <a href="{% url 'edit_post' post.id %}"
+                       class="action-button">
+                        Edit
+                    </a>
+
+                    <a href="{% url 'delete_post' post.id %}"
+                       class="action-button delete-action">
+                        Delete
+                    </a>
+
+                </div>
+            {% endif %}
+
+        </div>
+
+
+        <div class="detail-post-content">
+            {{ post.content|linebreaksbr }}
+        </div>
+
+
+        {% if post.image %}
+            <div class="detail-post-image">
+                <img src="{{ post.image.url }}" alt="Image shared by {{ post.author.username }}">
+            </div>
+        {% endif %}
+
+
+        <div class="detail-post-footer">
+
+<div class="detail-post-stats">
+
+    <span data-like-count="{{ like_count }}">
+        {{ like_count }}
+        {% if like_count == 1 %}Like{% else %}Likes{% endif %}
+    </span>
+
+    <span>
+        {{ comments.count }}
+        {% if comments.count == 1 %}Comment{% else %}Comments{% endif %}
+    </span>
+
+</div>
+
+
+        <div>
+                {% if user.is_authenticated %}
+
+                <form method="POST"
+                      action="{% url 'toggle_like' post.id %}"
+                      data-like-form>
+
+                    {% csrf_token %}
+
+                    <input type="hidden"
+                           name="next"
+                           value="{{ request.get_full_path }}">
+
+                    {% if has_liked %}
+
+                        <button type="submit"
+                                class="action-button liked"
+                                data-like-button
+                                data-liked="true">
+                            ♥ Liked
+                        </button>
+                    
+                    {% else %}
+                    
+                        <button type="submit"
+                                class="action-button"
+                                data-like-button
+                                data-liked="false">
+                            ♡ Like
+                        </button>
+                    
+                    {% endif %}
+                    
+                </form>
+            
+            {% else %}
+            
+                <a href="{% url 'login' %}" class="action-button">
+                    ♡ Log in to like
+                </a>
+            
+            {% endif %}
+        </div>
+
+    </article>
+
+
+    <!-- DISCUSSION -->
+    <section class="comments-section">
+
+        <div class="comments-heading">
+
+            <div>
+                <span class="composer-eyebrow">COMMUNITY</span>
+                <h2>Conversation</h2>
+            </div>
+
+            <span class="comments-count">
+                {{ comments.count }}
+                {% if comments.count == 1 %}Comment{% else %}Comments{% endif %}
+            </span>
+
+        </div>
+
+
+        <!-- COMMENT LIST -->
+        <div class="comment-list">
+
+            {% for comment in comments %}
+
+                <article class="comment-card">
+
+                    <div class="comment-header">
+
+                        <div class="post-avatar comment-avatar">
+                            {{ comment.author.username|first|upper }}
+                        </div>
+
+                        <div class="comment-author-info">
+
+                            <a href="{% url 'profile' comment.author.username %}"
+                               class="comment-author">
+                                @{{ comment.author.username }}
+                            </a>
+
+                            <small class="post-date">
+                                {{ comment.created_at|date:"M d, Y · g:i A" }}
+                            </small>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="comment-content">
+                        {{ comment.content|linebreaksbr }}
+                    </div>
+
+
+                    {% if user == comment.author %}
+
+                        <form method="POST"
+                              action="{% url 'delete_comment' comment.id %}"
+                              onsubmit="return confirm('Delete this comment?');">
+
+                            {% csrf_token %}
+
+                            <button type="submit"
+                                    class="comment-delete-button">
+                                Delete comment
+                            </button>
+
+                        </form>
+
+                    {% endif %}
+
+                </article>
+
+            {% empty %}
+
+                <div class="empty-comments">
+
+                    <div class="empty-comments-icon">✳</div>
+
+                    <h3>No comments yet</h3>
+
+                    <p>Every conversation starts somewhere. Be the first to respond.</p>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+
+        <!-- COMMENT FORM -->
+        {% if user.is_authenticated %}
+
+            <div class="comment-form-card">
+
+                <div class="comment-form-heading">
+                    <h3>Join the conversation</h3>
+                    <p>Share your thoughts on this post.</p>
+                </div>
+
+                <form method="POST"
+                      action="{% url 'add_comment' post.id %}">
+
+                    {% csrf_token %}
+
+                    {{ comment_form.as_p }}
+
+                    <button type="submit" class="composer-submit">
+                        Post comment <span>→</span>
+                    </button>
+
+                </form>
+
+            </div>
+
+        {% else %}
+
+            <div class="comment-login-card">
+
+                <p>
+                    Want to join the conversation?
+                    <a href="{% url 'login' %}">Log in</a>
+                    to leave a comment.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+{% endblock %}

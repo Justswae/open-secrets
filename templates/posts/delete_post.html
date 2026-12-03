@@ -1,0 +1,63 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Delete Post | Open Secrets{% endblock %}
+
+{% block content %}
+
+<div class="delete-post-page">
+
+    <section class="card delete-post-card">
+
+        <div class="delete-warning-icon">
+            !
+        </div>
+
+        <span class="delete-eyebrow">DELETE CONTENT</span>
+
+        <h1>Delete this post?</h1>
+
+        <p class="delete-description">
+            You're about to permanently remove this post from Open Secrets.
+            This action cannot be undone.
+        </p>
+
+        <div class="delete-post-preview">
+
+            <span class="preview-label">POST PREVIEW</span>
+
+            <p>
+                {{ post.content|truncatechars:200 }}
+            </p>
+
+            {% if post.image %}
+                <img
+                    src="{{ post.image.url }}"
+                    alt="Image attached to the post being deleted"
+                >
+            {% endif %}
+
+        </div>
+
+        <form method="POST" class="delete-post-form">
+
+            {% csrf_token %}
+
+            <button type="submit" class="confirm-delete-button">
+                Yes, Delete Post
+            </button>
+
+            <a
+                href="{% url 'post_detail' post.id %}"
+                class="cancel-delete-button"
+            >
+                Cancel and Go Back
+            </a>
+
+        </form>
+
+    </section>
+
+</div>
+
+{% endblock %}

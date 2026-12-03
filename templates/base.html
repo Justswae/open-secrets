@@ -1,0 +1,240 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Open Secrets{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+    <div class="app-layout">
+
+        <!-- LEFT SIDEBAR -->
+        <aside class="app-sidebar">
+
+            <a href="{% url 'home' %}" class="brand">
+                Open Secrets<span>.</span>
+            </a>
+
+            <div class="sidebar-section">
+
+                <span class="sidebar-label">MENU</span>
+
+                <a
+                    href="{% url 'home' %}"
+                    class="sidebar-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}"
+                    {% if request.resolver_match.url_name == 'home' %}aria-current="page"{% endif %}
+                >
+                    <span class="sidebar-icon">⌂</span>
+                    <span>Home</span>
+                </a>
+
+                {% if user.is_authenticated %}
+
+                    <a
+                        href="{% url 'create_post' %}"
+                        class="sidebar-link {% if request.resolver_match.url_name == 'create_post' %}active{% endif %}"
+                        {% if request.resolver_match.url_name == 'create_post' %}aria-current="page"{% endif %}
+                    >
+                        <span class="sidebar-icon">＋</span>
+                        <span>Create post</span>
+                    </a>
+
+                    <a
+                        href="{% url 'profile' user.username %}"
+                        class="sidebar-link {% if request.resolver_match.url_name == 'profile' or request.resolver_match.url_name == 'edit_profile' %}active{% endif %}"
+                        {% if request.resolver_match.url_name == 'profile' or request.resolver_match.url_name == 'edit_profile' %}aria-current="page"{% endif %}
+                    >
+                        <span class="sidebar-icon">◉</span>
+                        <span>My profile</span>
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+            <div class="sidebar-bottom">
+
+                {% if user.is_authenticated %}
+
+                    <div class="sidebar-user">
+
+                        <div class="sidebar-user-avatar">
+                            {{ user.username|first|upper }}
+                        </div>
+
+                        <div class="sidebar-user-info">
+                            <strong>{{ user.username }}</strong>
+                            <span>Member</span>
+                        </div>
+
+                    </div>
+
+                    <form method="POST" action="{% url 'logout' %}">
+                        {% csrf_token %}
+
+                        <button type="submit" class="sidebar-logout">
+                            Log out
+                        </button>
+                    </form>
+
+                {% else %}
+
+                    <a href="{% url 'login' %}" class="sidebar-link">
+                        Login
+                    </a>
+
+                    <a href="{% url 'register' %}" class="sidebar-link">
+                        Create account
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+        <main class="app-main">
+
+            <header class="mobile-header">
+
+                <a href="{% url 'home' %}" class="brand">
+                    Open Secrets<span>.</span>
+                </a>
+
+                {% if user.is_authenticated %}
+
+                    <a
+                        href="{% url 'profile' user.username %}"
+                        class="mobile-profile-link"
+                        aria-label="Open your profile"
+                    >
+                        {{ user.username|first|upper }}
+                    </a>
+
+                {% else %}
+
+                    <a href="{% url 'login' %}" class="mobile-profile-link">
+                        Login
+                    </a>
+
+                {% endif %}
+
+            </header>
+
+            <div class="main-content">
+
+                {% block content %}
+                {% endblock %}
+
+            </div>
+
+        </main>
+
+
+        <!-- RIGHT SIDEBAR -->
+        <aside class="app-right-sidebar">
+
+            <div class="right-sidebar-content">
+
+                <span class="sidebar-label">ABOUT</span>
+
+                <div class="discover-card">
+
+                    <span class="discover-eyebrow">YOUR SPACE</span>
+
+                    <h3>Open Secrets</h3>
+
+                    <p>
+                        A space to share thoughts, express yourself
+                        and connect through ideas.
+                    </p>
+
+                    <div class="discover-divider"></div>
+
+                    <span class="discover-caption">
+                        Speak freely. Share honestly.
+                    </span>
+
+                </div>
+
+                <div class="right-sidebar-footer">
+                    Open Secrets &copy; {% now "Y" %}
+                </div>
+
+            </div>
+
+        </aside>
+
+    </div>
+
+
+    <!-- MOBILE BOTTOM NAVIGATION -->
+    <nav class="mobile-bottom-nav" aria-label="Main navigation">
+
+        <a
+            href="{% url 'home' %}"
+            class="mobile-nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}"
+            {% if request.resolver_match.url_name == 'home' %}aria-current="page"{% endif %}
+        >
+            <span>⌂</span>
+            <small>Home</small>
+        </a>
+
+        {% if user.is_authenticated %}
+
+            <a
+                href="{% url 'create_post' %}"
+                class="mobile-nav-link {% if request.resolver_match.url_name == 'create_post' %}active{% endif %}"
+                {% if request.resolver_match.url_name == 'create_post' %}aria-current="page"{% endif %}
+            >
+                <span>＋</span>
+                <small>Create</small>
+            </a>
+
+            <a
+                href="{% url 'profile' user.username %}"
+                class="mobile-nav-link {% if request.resolver_match.url_name == 'profile' or request.resolver_match.url_name == 'edit_profile' %}active{% endif %}"
+                {% if request.resolver_match.url_name == 'profile' or request.resolver_match.url_name == 'edit_profile' %}aria-current="page"{% endif %}
+            >
+                <span>◉</span>
+                <small>Profile</small>
+            </a>
+
+        {% else %}
+
+            <a href="{% url 'login' %}" class="mobile-nav-link">
+                <span>↗</span>
+                <small>Login</small>
+            </a>
+
+            <a href="{% url 'register' %}" class="mobile-nav-link">
+                <span>＋</span>
+                <small>Register</small>
+            </a>
+
+        {% endif %}
+
+    </nav>
+
+    <script src="{% static 'js/likes.js' %}" defer></script>
+    {% block extra_js %}{% endblock %}
+
+</body>
+</html>

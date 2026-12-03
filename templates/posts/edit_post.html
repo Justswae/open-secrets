@@ -1,0 +1,84 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Edit Post | Open Secrets{% endblock %}
+
+{% block content %}
+
+<div class="composer-page">
+
+    <a href="{% url 'post_detail' post.id %}" class="back-link">
+        &larr; Back to post
+    </a>
+
+    <section class="card composer-card">
+
+        <div class="composer-heading">
+            <h1>Edit Post</h1>
+            <p>Make changes to your publication.</p>
+        </div>
+
+        <form method="POST" enctype="multipart/form-data">
+
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="form-errors">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="form-field">
+
+                <label for="{{ form.content.id_for_label }}">
+                    Your content
+                </label>
+
+                {{ form.content }}
+
+                {% for error in form.content.errors %}
+                    <small class="field-error">{{ error }}</small>
+                {% endfor %}
+
+            </div>
+
+            <div class="form-field image-upload-field">
+
+                <label for="{{ form.image.id_for_label }}">
+                    Change or remove image
+                </label>
+
+                {% if post.image %}
+                    <div class="current-image">
+                        <p>Current image:</p>
+                        <img src="{{ post.image.url }}" alt="Current post image">
+                    </div>
+                {% endif %}
+
+                {{ form.image }}
+
+                {% for error in form.image.errors %}
+                    <small class="field-error">{{ error }}</small>
+                {% endfor %}
+
+            </div>
+
+            <div class="composer-actions">
+
+                <a href="{% url 'post_detail' post.id %}" class="action-button">
+                    Cancel
+                </a>
+
+                <button type="submit" class="button">
+                    Save Changes
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</div>
+
+{% endblock %}

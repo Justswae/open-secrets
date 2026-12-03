@@ -1,0 +1,52 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Edit Profile | Open Secrets{% endblock %}
+
+{% block content %}
+
+<div class="edit-profile-page">
+
+    <div class="edit-profile-heading">
+        <div>
+            <span class="profile-label">ACCOUNT SETTINGS</span>
+            <h1>Edit Profile</h1>
+            <p>Update your profile information and how others see you.</p>
+        </div>
+
+        <a href="{% url 'profile' user.username %}" class="back-profile-link">
+            Back to Profile
+        </a>
+    </div>
+
+    <section class="card edit-profile-card">
+
+        <form method="POST" enctype="multipart/form-data" class="edit-profile-form">
+
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="form-errors">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            {{ form.as_p }}
+
+            <div class="edit-profile-actions">
+                <a href="{% url 'profile' user.username %}" class="cancel-edit-button">
+                    Cancel
+                </a>
+
+                <button type="submit" class="button">
+                    Save Changes
+                </button>
+            </div>
+
+        </form>
+
+    </section>
+
+</div>
+
+{% endblock %}

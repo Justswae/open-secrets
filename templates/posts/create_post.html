@@ -1,0 +1,89 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Create Post | Open Secrets{% endblock %}
+
+{% block content %}
+
+<div class="composer-page">
+
+    <a href="{% url 'home' %}" class="back-link">
+        <span>←</span> Back to feed
+    </a>
+
+    <section class="composer-card">
+
+        <div class="composer-heading">
+            <span class="composer-eyebrow">SHARE SOMETHING</span>
+            <h1>Create a post</h1>
+            <p>Your thoughts, experiences and ideas belong here.</p>
+        </div>
+
+        <div class="composer-divider"></div>
+
+        <form method="POST" enctype="multipart/form-data">
+
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="form-errors">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="form-field">
+
+                <label for="{{ form.content.id_for_label }}">
+                    What's on your mind?
+                </label>
+
+                {{ form.content }}
+
+                {% for error in form.content.errors %}
+                    <small class="field-error">{{ error }}</small>
+                {% endfor %}
+
+            </div>
+
+            <div class="form-field image-upload-field">
+
+                <label for="{{ form.image.id_for_label }}">
+                    Add an image <span class="optional-label">OPTIONAL</span>
+                </label>
+
+                <div class="upload-area">
+                    <div class="upload-icon">＋</div>
+                    <div class="upload-copy">
+                        <strong>Choose an image</strong>
+                        <span>Attach a photo to your post</span>
+                    </div>
+                    {{ form.image }}
+                </div>
+
+                {% for error in form.image.errors %}
+                    <small class="field-error">{{ error }}</small>
+                {% endfor %}
+
+            </div>
+
+            <div class="composer-divider"></div>
+
+            <div class="composer-actions">
+
+                <a href="{% url 'home' %}" class="composer-cancel">
+                    Cancel
+                </a>
+
+                <button type="submit" class="composer-submit">
+                    Publish post <span>→</span>
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</div>
+
+{% endblock %}
